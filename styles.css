@@ -37,3 +37,36 @@
 .linked-milestones{display:grid;gap:7px}.linked-milestone{background:color-mix(in srgb,var(--memory-color) 58%,var(--surface));color:var(--ink);border:0;padding:11px 13px;border-radius:13px;display:flex;align-items:center;gap:9px;text-align:left;cursor:pointer}.linked-milestone span{flex:1;display:grid;min-width:0;gap:2px}.linked-milestone small{color:var(--muted)}.linked-milestone .icon{flex:none}.memory-card:hover,.linked-milestone:hover{filter:brightness(.98)}
 .field>small{display:block;margin-top:7px}
 .migration-notice{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 18px;padding:12px 14px;border-radius:13px;background:var(--surface);border:1px solid var(--line);font-size:.90rem}.migration-notice>span{flex:1;min-width:175px}
+
+/* Personal appearance: persistent per-browser preference, independent of shared settings. */
+.theme-button{flex:none;width:42px;height:42px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);display:inline-grid;place-items:center}
+.theme-button:hover{background:var(--bg)}
+.theme-button .icon{width:20px;height:20px}
+.settings-appearance{display:grid;gap:14px}
+.theme-setting{display:flex;justify-content:space-between;align-items:center;gap:16px;cursor:pointer}
+.theme-setting strong,.theme-setting small{display:block}.theme-setting small{margin-top:4px;font-weight:400}
+.theme-setting input{appearance:none;-webkit-appearance:none;width:46px;min-width:46px;height:26px;border:1px solid var(--line);border-radius:40px;background:var(--line);padding:0;position:relative;cursor:pointer;transition:background .2s}
+.theme-setting input::before{content:"";display:block;position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--surface);box-shadow:0 1px 4px #0004;transition:transform .2s}
+.theme-setting input:checked{background:#79bca6;border-color:#79bca6}
+.theme-setting input:checked::before{transform:translateX(20px)}
+.login-card{position:relative}.login-theme{display:flex;justify-content:flex-end;margin-bottom:4px}
+.dark{color-scheme:dark;--bg:#171e20;--surface:#222b2e;--ink:#f1f4f2;--muted:#b4c4c0;--line:#3c4a4b;--green:#a9e5d1;--shadow:0 8px 28px #0002}
+.dark .hero{background:#28383b;background:linear-gradient(115deg,color-mix(in srgb,var(--mint) 13%,#1a2b2a),#283536 48%,color-mix(in srgb,var(--lav) 19%,#222731));color:var(--ink);border:1px solid var(--line)}
+.dark .hero h1{color:var(--mint)}.dark .hero p{color:var(--muted)}
+.dark .hero .btn.primary,.dark .btn.primary{color:#16362c;background:var(--green)}
+.dark .stat{color:var(--ink);border:1px solid var(--line)}
+.dark .stat:nth-child(1){background:#29423c;background:color-mix(in srgb,var(--mint) 15%,var(--surface))}
+.dark .stat:nth-child(2){background:#38394c;background:color-mix(in srgb,var(--lav) 18%,var(--surface))}
+.dark .stat:nth-child(3){background:#49363d;background:color-mix(in srgb,var(--pink) 16%,var(--surface))}
+.dark .stat small{color:var(--muted)}.dark .stat:nth-child(1) .icon{color:var(--mint)}.dark .stat:nth-child(2) .icon{color:var(--lav)}.dark .stat:nth-child(3) .icon{color:var(--pink)}
+.dark .cover{background:linear-gradient(145deg,#2b4b43,#393e53);color:var(--mint)}
+.dark .empty{border-color:var(--line)}.dark .empty .icon{color:var(--green)}
+.dark .btn.danger,.dark .error{color:#ffb3bd}
+.dark .memory-card.linked{background:color-mix(in srgb,var(--memory-color) 15%,var(--surface));border-color:color-mix(in srgb,var(--memory-color) 25%,var(--line))}
+.dark .linked-milestone{background:color-mix(in srgb,var(--memory-color) 14%,var(--surface))}
+.dark .memory-footer{border-color:var(--line)}
+.dark .login-screen{background:radial-gradient(ellipse at 0 0,#263e3a,transparent 55%),radial-gradient(ellipse at 100% 100%,#3c2d40,transparent 55%),var(--bg)}
+.dark .theme-button{color:var(--mint)}
+.dark .day.today{border-color:var(--green);box-shadow:none}
+@media(max-width:760px){.topbar-actions .theme-button{order:2;width:38px;height:38px}.topbar-actions .profile-btn{order:3}.theme-button .icon{width:19px;height:19px}}
+@media(prefers-reduced-motion:reduce){.theme-setting input,.theme-setting input::before{transition:none}}
