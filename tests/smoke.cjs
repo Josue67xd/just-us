@@ -47,4 +47,22 @@ assert.equal(run(`groupMemories([get('${eid}'),get('${did}')]).length`),1);
 await run(`write('event',{...get('${eid}').data,dateId:''},'${eid}')`);
 assert.equal(run("eventsFor('2026-11-01').length"),2);
 console.log('PASS: link existing milestone, merge calendar and timeline, preserve annual recurrence, unlink.');
+// Cloud migration keeps IDs and references, skips existing data and the other profile's reviews.
+const pendingId='22222222-2222-4222-8222-222222222222';
+const pendingEvent='33333333-3333-4333-8333-333333333333';
+const ownReview='44444444-4444-4444-8444-444444444444';
+const partnerReview='55555555-5555-4555-8555-555555555555';
+run("user={id:'auth-josue',slot:'josue',name:'Josue'}");
+context.source={version:2,records:[
+ {id:did,kind:'date',data:{name:'Ya existente',date:'2026-11-01'}},
+ {id:pendingId,kind:'date',data:{name:'Café',date:'2026-11-03'},created_by:'josue'},
+ {id:pendingEvent,kind:'event',data:{name:'Fecha',date:'2026-11-03',dateId:pendingId},created_by:'ruth'},
+ {id:ownReview,kind:'review',data:{dateId:pendingId,ratings:{Ambiente:9}},created_by:'josue'},
+ {id:partnerReview,kind:'review',data:{dateId:pendingId,ratings:{Ambiente:10}},created_by:'ruth'}
+]};
+const planned=run('cloudImportPlan(source)');
+assert.equal(planned.skips.existing,1);assert.equal(planned.skips.otherReview,1);assert.equal(planned.out.length,3);
+assert.equal(planned.out[1].data.dateId,pendingId);
+assert.equal(planned.out[2].id,ownReview);
+console.log('PASS: cloud migration plan preserves IDs, links and independent review ownership.');
 console.log('PASS: automatic startup, profile change, import deduplication, record persistence, shared profiles, date rendering, independent ratings, annual events, plans, trash, all routes. Browser visual test not performed.')})().catch(e=>{console.error(e);process.exit(1)});

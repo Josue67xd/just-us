@@ -24,14 +24,15 @@ Estos pasos se reservan para cuando quieran activar cuentas. Haz primero una cop
 2. En Authentication > Users crea o invita únicamente a las dos personas (Ruth y Josue) con sus correos individuales. No compartan contraseñas. Copia los UUID de ambas cuentas; después ejecuta en SQL Editor, sustituyendo los UUID:
 
 ```sql
-insert into public.members(id,name) values
-  ('UUID-DE-RUTH','Ruth'),
-  ('UUID-DE-JOSUE','Josue');
+insert into public.members(id,slot,name) values
+  ('UUID-DE-RUTH','ruth','Ruth'),
+  ('UUID-DE-JOSUE','josue','Josue');
 ```
 
 3. Desactiva el registro público (Authentication > configuración de métodos/registro) y define la URL de la aplicación como Site URL y redirect URL autorizada en Authentication. Asegúrate de que la verificación, invitaciones y recuperación de contraseñas funcionan para ambos.
 4. Edita `config.js`: escribe la URL del proyecto y la clave pública anon/publishable del proyecto y pon `mode: 'cloud'`. **Nunca** incluyas la clave service_role / secret, contraseñas, tokens ni recuerdos privados en GitHub. La autorización no depende de que la clave pública sea secreta, sino de las políticas de la base de datos y del bucket.
-5. Prueba antes de introducir información privada: usuario Ruth, usuario Josue, usuario no autorizado y sesión cerrada. Comprueba que una sesión no autorizada no puede leer registros ni fotos directamente con la API. Verifica que cada usuario puede ver y editar registros compartidos, pero no sobrescribir la reseña del otro. Revisa el Security Advisor de Supabase.
+5. Al iniciar sesión en el mismo navegador, usa Sincronizar recuerdos para importar los datos guardados; también puedes importar una copia JSON de versión 1 o 2. Se mantienen los identificadores y los vínculos; al importar cada cuenta solo se importan sus propias reseñas. No se borran datos locales ni se sobrescriben recuerdos existentes.
+6. Prueba antes de introducir información privada: usuario Ruth, usuario Josue, usuario no autorizado y sesión cerrada. Comprueba que una sesión no autorizada no puede leer registros ni fotos directamente con la API. Verifica que cada usuario puede ver y editar registros compartidos, pero no sobrescribir la reseña del otro. Revisa el Security Advisor de Supabase.
 
 ## Publicación en GitHub Pages
 

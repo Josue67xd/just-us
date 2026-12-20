@@ -1,6 +1,7 @@
 -- Execute in a NEW Supabase project. No personal memories or credentials belong here.
 create table public.members (
   id uuid primary key references auth.users(id) on delete cascade,
+  slot text not null unique check (slot in ('josue','ruth')),
   name text not null check (length(name) between 1 and 50),
   avatar_id uuid
 );
@@ -37,4 +38,4 @@ create policy "Members read private memory images" on storage.objects for select
 create policy "Members upload memory images" on storage.objects for insert to authenticated with check (bucket_id='memories' and public.is_member());
 create policy "Members delete memory images" on storage.objects for delete to authenticated using (bucket_id='memories' and public.is_member());
 -- Create exactly two Auth users in Dashboard first, then use their UUIDs with this command:
--- insert into public.members(id,name) values ('UUID-DE-RUTH','Ruth'),('UUID-DE-JOSUE','Josue');
+-- insert into public.members(id,slot,name) values ('UUID-DE-RUTH','ruth','Ruth'),('UUID-DE-JOSUE','josue','Josue');
