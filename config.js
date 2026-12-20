@@ -1,2 +1,2 @@
-// El modo local funciona en GitHub Pages y en una copia descargada.
-window.JUST_US_CONFIG = { mode: 'local', supabaseUrl: '', supabaseAnonKey: '' };
+// Supabase conectado; modo local hasta autorizar las dos cuentas.
+window.JUST_US_CONFIG = {"mode":"local","supabaseUrl":"https://sdlxiytwohwrnhivcwze.supabase.co","supabaseAnonKey":"sb_publishable_S_puuUJOJhCvDqm2pvOPlA_88PM0PxX"};
