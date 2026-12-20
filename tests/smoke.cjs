@@ -65,4 +65,18 @@ assert.equal(planned.skips.existing,1);assert.equal(planned.skips.otherReview,1)
 assert.equal(planned.out[1].data.dateId,pendingId);
 assert.equal(planned.out[2].id,ownReview);
 console.log('PASS: cloud migration plan preserves IDs, links and independent review ownership.');
+run("view='settings';render()");
+assert(els.app.innerHTML.includes('id="dark-toggle"'));
+assert(els.app.innerHTML.includes('data-action="toggle-theme"'));
+assert(!els.app.innerHTML.includes('Nombre del dinosaurio'));
+assert(!els.app.innerHTML.includes('name="coverId"'));
+const countBeforeTheme=run('records.length');
+await run("action('toggle-theme','')");
+assert.equal(run('settingsDark'),true);assert.equal(store.get('just-us-dark'),'true');
+await run("action('toggle-theme','')");
+assert.equal(run('settingsDark'),false);assert.equal(store.get('just-us-dark'),'false');
+assert.equal(run('records.length'),countBeforeTheme);
+run("view='home';render()");assert(els.app.innerHTML.includes('friends.svg'));
+run("login()");assert(els.app.innerHTML.includes('data-action="toggle-theme"'));assert(!els.app.innerHTML.includes('<img src="icon.svg"'));
+console.log('PASS: dark mode toggles without altering memories, both theme controls, fixed home illustration and simplified settings.');
 console.log('PASS: automatic startup, profile change, import deduplication, record persistence, shared profiles, date rendering, independent ratings, annual events, plans, trash, all routes. Browser visual test not performed.')})().catch(e=>{console.error(e);process.exit(1)});
