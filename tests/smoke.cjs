@@ -1,4 +1,31 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');const store=new Map(),session=new Map();const storage=m=>({getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)});const els={app:{innerHTML:''},'modal-root':{innerHTML:'',childElementCount:0},toast:{textContent:'',classList:{add(){},remove(){}}}};const document={querySelector:q=>els[q.slice(1)]||null,querySelectorAll:()=>[],addEventListener(){},documentElement:{style:{setProperty(){}},classList:{toggle(){}}},title:''};const context=vm.createContext({console,document,window:{JUST_US_CONFIG:{mode:'local'},scrollTo(){},addEventListener(){}},navigator:{},location:{hostname:'localhost',protocol:'http:',search:''},localStorage:storage(store),sessionStorage:storage(session),URLSearchParams,crypto:require('crypto').webcrypto,structuredClone,setTimeout:()=>0,clearTimeout(){},Date,Math});vm.runInContext(fs.readFileSync('app.js','utf8'),context);const run=code=>vm.runInContext(code,context);(async()=>{await new Promise(setImmediate);assert(els.app.innerHTML.includes('Hola, Josue'));run("changeProfile('ruth')");assert(els.app.innerHTML.includes('Registrar una cita'));let id=await run("write('date',{name:'Test Cafe',date:'2026-12-19',category:'Cafetería'})");await run(`write('review',{dateId:'${id}',ratings:{Ambiente:9},notes:'Test'})`);assert.equal(run(`rating(get('${id}'))`),9);run(`detailDate('${id}')`);assert(els['modal-root'].innerHTML.includes('Test Cafe'));run("view='dates';render()");assert(els.app.innerHTML.includes('Test Cafe'));await run("write('event',{name:'Test milestone',date:'2026-12-19',type:'Fecha importante',repeat:'yearly'})");assert.equal(run("eventsFor('2027-12-19').length"),1);await run("write('plan',{name:'Test plan',done:false})");run("view='plans';render()");assert(els.app.innerHTML.includes('Test plan'));run("changeProfile('josue')");assert.equal(run(`rating(get('${id}'))`),9);await run(`write('review',{dateId:'${id}',ratings:{Ambiente:7}})`);assert.equal(run(`rating(get('${id}'))`),8);await run(`remove('${id}')`);assert.equal(run(`get('${id}')`),undefined);run("view='settings';render()");assert(els.app.innerHTML.includes('Test Cafe'));for(const v of ['home','calendar','timeline','gallery','plans','settings','dates'])run(`view='${v}';render()`);run("openDate();dateForm();step=1;dateForm();step=2;dateForm();openPlan();openEvent();uploadModal();openReview('fake');switcher()");
 context.file={text:async()=>JSON.stringify({version:1,records:[{id:'a',kind:'event',data:{name:'A',date:'2026-01-01'}}]})};context.confirm=()=>true;
 await run('mergeLocal(file)'); await run('mergeLocal(file)');assert.equal(run("all('event').filter(r=>r.id==='a').length"),1);
+// Regression checks: header, form labels and the Leaflet global-name collision.
+run("view='home';render()");
+assert(!els.app.innerHTML.includes('class="brand"'));
+assert(els.app.innerHTML.includes('id="search-input"'));
+assert(els.app.innerHTML.indexOf('id="search-input"')<els.app.innerHTML.indexOf('class="profile-btn"'));
+run("openDate('',{name:'Prueba',date:'2026-12-19'});step=1;dateForm()");
+assert(!els['modal-root'].innerHTML.includes('name="lat"'));
+assert(!els['modal-root'].innerHTML.includes('name="lng"'));
+assert(els['modal-root'].innerHTML.includes('¿Qué hicimos?'));
+assert(els['modal-root'].innerHTML.includes('¿Volveríamos?'));
+els['pick-map']={hidden:true,isConnected:true,innerHTML:''};
+els['map-help']={hidden:true};
+els['map-location-status']={innerHTML:'',classList:{toggle(){}}};
+const handlers={};let points=[];
+const fakeMap={setView(){return this},on(k,fn){handlers[k]=fn;return this},getContainer(){return els['pick-map']},remove(){},invalidateSize(){}};
+context.window.L={map:()=>fakeMap,tileLayer:()=>({addTo(){}}),circleMarker:(pt)=>({addTo(){points.push(pt);return this},remove(){}})};
+context.leaflet={version:'1.9.4'}; // mimics UMD exporting its own global named leaflet
+await run('pickMap()');
+handlers.click({latlng:{lat:14.6,lng:-90.5}});
+assert.equal(run('draft.lat'),14.6);
+assert.equal(run('draft.lng'),-90.5);
+assert(els['map-location-status'].innerHTML.includes('Lugar marcado'));
+await run("action('clear-location','')");
+assert.equal(run('draft.lat'),null);
+assert.equal(run('draft.lng'),null);
+assert(points.length===1);
+console.log('PASS: inline search, form, map selection and clearing (simulated Leaflet).');
 console.log('PASS: automatic startup, profile change, import deduplication, record persistence, shared profiles, date rendering, independent ratings, annual events, plans, trash, all routes. Browser visual test not performed.')})().catch(e=>{console.error(e);process.exit(1)});
