@@ -4,6 +4,8 @@ await run('mergeLocal(file)'); await run('mergeLocal(file)');assert.equal(run("a
 // Regression checks: header, form labels and the Leaflet global-name collision.
 run("view='home';render()");
 assert(!els.app.innerHTML.includes('class="brand"'));
+assert(!els.app.innerHTML.includes('migration-notice'));
+assert(!els.app.innerHTML.includes('Sincronizar recuerdos'));
 assert(els.app.innerHTML.includes('id="search-input"'));
 assert(els.app.innerHTML.indexOf('id="search-input"')<els.app.innerHTML.indexOf('class="profile-btn"'));
 run("openDate('',{name:'Prueba',date:'2026-12-19'});step=1;dateForm()");
